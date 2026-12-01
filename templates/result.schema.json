@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "citekeeper result.json",
+  "type": "object",
+  "required": ["case_id", "status", "style", "citations", "references", "checks"],
+  "properties": {
+    "case_id": {"type": "string"},
+    "status": {"enum": ["success", "partial", "unable"]},
+    "style": {"type": "string"},
+    "marker_style": {"enum": ["numeric", "author-year"]},
+    "statistics": {"type": "object", "additionalProperties": true},
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "keys", "claim"],
+        "properties": {
+          "id": {"type": "string"},
+          "block": {"type": "integer"},
+          "marker": {"type": "string"},
+          "keys": {"type": "array", "items": {"type": "string"}},
+          "numbers": {"type": "array", "items": {"type": "integer"}},
+          "claim": {"type": "string"},
+          "style_kind": {"type": "string"},
+          "inserted_by": {"enum": ["author", "auto"]},
+          "confidence": {"type": "number"},
+          "basis": {"type": "string"}
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "text"],
+        "properties": {
+          "key": {"type": "string"},
+          "number": {"type": ["integer", "null"]},
+          "text": {"type": "string"}
+        }
+      }
+    },
+    "dedupe": {
+      "type": "object",
+      "properties": {
+        "merges": {"type": "array"},
+        "review": {"type": "array"}
+      }
+    },
+    "changes": {"type": "array"},
+    "checks": {
+      "type": "object",
+      "required": ["summary", "problems"],
+      "properties": {
+        "summary": {
+          "type": "object",
+          "properties": {
+            "n_problems": {"type": "integer"},
+            "error": {"type": "integer"},
+            "warning": {"type": "integer"},
+            "info": {"type": "integer"},
+            "by_code": {"type": "object"}
+          }
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code", "level", "message"],
+            "properties": {
+              "code": {"type": "string"},
+              "level": {"enum": ["error", "warning", "info"]},
+              "message": {"type": "string"},
+              "hint": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "uncertainty": {"type": "array"},
+    "limits": {"type": "array", "items": {"type": "string"}},
+    "sources": {"type": "array"},
+    "outputs": {"type": "object"},
+    "contract_values": {"type": "object"},
+    "field_status": {"type": "object"}
+  }
+}
