@@ -1,0 +1,61 @@
+# citekeeper — resource declaration
+#
+# Entry point for the evaluation platform. Bundled files are relative to this directory
+# (the directory holding this file is `outputs/`, the skill root).
+name: citekeeper
+version: 1.0.0
+entrypoint: scripts/cli.py
+entrypoint_args: ["run", "--input", "/input", "--out", "/app/output"]
+
+runtime:
+  python: "3.11"
+  # the pinned image provides these; the pipeline itself needs nothing beyond the stdlib
+  preinstalled: ["python-docx", "pymupdf", "Pillow"]
+  network: false
+  gpu: false
+  cpu_minutes_estimate: 1
+
+inputs:
+  required:
+    - path: /input/case.json
+      description: case id, output_contract, optional style/manuscript/library hints
+  optional:
+    - path: /input/task.md
+      description: prose task statement; a style name in it is honoured
+    - path: /input/**
+      description: manuscript (.md/.txt/.docx/.tex) and library (.bib/.ris/.json)
+
+outputs:
+  - path: /app/output/result.json
+    kind: data
+    description: contract-shaped result, see references/field-dictionary.md
+  - path: /app/output/manuscript_revised.md
+    kind: document
+  - path: /app/output/manuscript_revised.docx
+    kind: document
+    condition: input manuscript was .docx
+  - path: /app/output/references.md
+    kind: document
+  - path: /app/output/references.bib
+    kind: data
+  - path: /app/output/references.ris
+    kind: data
+  - path: /app/output/reports/
+    kind: data
+    description: dedupe / citations / changes / checks audit trail
+
+resources:
+  - references/field-dictionary.md
+  - references/citation-rules.md
+  - references/dedupe-rules.md
+  - references/style-map.md
+  - references/failures.md
+  - templates/result.schema.json
+  - templates/example-result.json
+  - examples/min-call/
+
+limits:
+  - lexical matching only (no embeddings, no network)
+  - DOI syntax check, not live resolution
+  - .docx text round-trip without styles/footnotes
+  - no OCR
